@@ -11,6 +11,21 @@ const credentials = { connectionId: "fixture", accessToken: "fixture-token" };
 afterEach(() => vi.restoreAllMocks());
 
 describe("Codex GPT-6 Sol/Luna transport", () => {
+  it.each(["gpt-6.3-astra", "gpt-6.3-astra[1m]"])("routes %s to Astra with the Lite transport", (model) => {
+    expect(getModelsByProviderId("codex").find((item) => item.id === model)?.responsesLite).toBe(true);
+    const executor = new CodexExecutor();
+    const body = executor.transformRequest(model, {
+      model, input: "hello", reasoning: { effort: "high" },
+    }, true, credentials);
+    const headers = executor.buildHeaders(credentials, true, null, model, body);
+
+    expect(body.model).toBe("gpt-6.3-astra");
+    expect(body.input[0].type).toBe("additional_tools");
+    expect(body.reasoning).toEqual({ effort: "high", context: "all_turns" });
+    expect(headers["x-openai-internal-codex-responses-lite"]).toBe("true");
+    expect(headers.version).toBe("0.177.1");
+  });
+
   it.each(["gpt-6.1-sol", "gpt-6-sol", "gpt-6-luna"])("lists %s with Codex capabilities", (model) => {
     const entry = getModelsByProviderId("codex").find((item) => item.id === model);
     expect(entry?.responsesLite).toBe(true);
@@ -224,8 +239,8 @@ describe("Codex GPT-6 Sol/Luna transport", () => {
     const body = JSON.parse(options.body);
     expect(url).toBe("https://chatgpt.com/backend-api/codex/responses");
     expect(options.headers["x-openai-internal-codex-responses-lite"]).toBe("true");
-    expect(options.headers.version).toBe("0.167.1");
-    expect(options.headers["User-Agent"]).toBe("codex_cli_rs/0.167.1");
+    expect(options.headers.version).toBe("0.177.1");
+    expect(options.headers["User-Agent"]).toBe("codex_cli_rs/0.177.1");
     expect(body.model).toBe("gpt-6-luna");
     expect(body.instructions).toBe("");
     expect(body.input[0].type).toBe("additional_tools");

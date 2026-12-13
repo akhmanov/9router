@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Existing fork tag, for example v0.5.123-tool-strict.1"
+        description: "Existing fork tag, for example v0.6.1-tool-strict.1"
         required: true
         type: string
       promote_latest:
@@ -70,7 +70,7 @@ jobs:
           }
 
           if (!match) {
-            console.error(`Expected a fork release tag like v0.5.123-tool-strict.1, received: ${tag || "<empty>"}`);
+            console.error(`Expected a fork release tag like v0.6.1-tool-strict.1, received: ${tag || "<empty>"}`);
             process.exit(1);
           }
 
@@ -137,7 +137,7 @@ jobs:
           npm install --prefix tests --package-lock=false
 
       - name: Verify tool strictness
-        run: ./tests/node_modules/.bin/vitest run --config tests/vitest.config.js tests/unit/codex-tool-normalization.test.js tests/unit/openai-responses-custom-tools.test.js
+        run: ./tests/node_modules/.bin/vitest run --config tests/vitest.config.js tests/unit/codex-tool-normalization.test.js tests/unit/openai-responses-custom-tools.test.js tests/unit/codex-gpt6-lite.test.js
 
   build:
     name: Build ${{ matrix.platform }}
